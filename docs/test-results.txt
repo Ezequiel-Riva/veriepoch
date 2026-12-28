@@ -1,0 +1,22 @@
+✔ real hybrid signatures and exact artifact (18.993786ms)
+✔ changed signed action invalidates both (4.020718ms)
+✔ changed artifact is rejected (3.224992ms)
+✔ valid signatures without artifact is explicitly limited (5.807399ms)
+✔ one algorithm missing rejected (0.482131ms)
+✔ unknown body field rejected (0.11195ms)
+✔ unsupported schema rejected (0.090838ms)
+✔ timestamp mutation fails (1.976788ms)
+✔ invalid timestamp rejected (0.408049ms)
+✔ noncanonical base64 rejected (0.426427ms)
+✔ attacker replacing only one key fails (5.205486ms)
+✔ algorithm unsupported is incomplete, never fully valid (1.134802ms)
+✔ creates independent self-signed receipt (7.101471ms)
+✔ hash and canonical field ordering independent of incoming order (0.574672ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 157.274881
