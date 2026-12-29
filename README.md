@@ -1,6 +1,6 @@
 # VeriEpoch — Proof for autonomous actions
 
-[**Technical preview / Receipt Studio**](https://veriepoch.arcane-lynx-5744.chatgpt.site/)
+[**Technical preview / Receipt Studio**](https://veriepoch.pages.dev/)
 
 VeriEpoch is an independent experimental implementation of portable receipts for AI-agent artifacts. It uses native Web Crypto to verify two signatures (Ed25519 and ML-DSA-65) and optionally match the original artifact using SHA-256.
 
@@ -14,7 +14,7 @@ node --test tests/receipt.test.mjs
 node src/cli.mjs verify dist/demo-receipt.json dist/demo-artifact.txt
 ```
 
-The packaged CLI, tests and synthetic sample can also be downloaded [here](https://veriepoch.arcane-lynx-5744.chatgpt.site/veriepoch-verifier.zip). The demo keys are ephemeral; the fixture contains public keys and signatures only. See the [receipt protocol](docs/PROTOCOL.md).
+The packaged CLI, tests and synthetic sample can also be downloaded [here](https://veriepoch.pages.dev/veriepoch-verifier.zip). The demo keys are ephemeral; the fixture contains public keys and signatures only. See the [receipt protocol](docs/PROTOCOL.md).
 
 ## Transparency
 - Technical preview v0.1; 14 local automated checks passed, with clean and altered receipt checks also reproduced in a browser.
