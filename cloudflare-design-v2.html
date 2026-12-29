@@ -1,0 +1,323 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VeriEpoch — Proof for autonomous actions</title>
+<meta name="description" content="A working technical preview of independently verifiable AI-action receipts, signed using Ed25519 and ML-DSA-65. No token issued.">
+<link rel="canonical" href="https://veriepoch.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="VeriEpoch">
+<meta property="og:title" content="VeriEpoch — Proof for autonomous actions">
+<meta property="og:description" content="Independent technical preview for verifiable AI-action receipts, hybrid digital signatures, and artifact integrity. No token issued.">
+<meta property="og:url" content="https://veriepoch.pages.dev/">
+<meta property="og:image" content="https://veriepoch.pages.dev/social-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@VeriEpoch">
+<meta name="theme-color" content="#0a1220"><link rel="icon" href="mark.png">
+<style>
+:root{
+ color-scheme:dark;
+ --ink:#f3f7ff;--navy:#070e19;--sub:#a8b9cf;--teal:#62e4d5;
+ --muted:#152235;--line:#28394f;--bg:#0a1220;--good:#7aebc1;--warn:#ffd08a;--bad:#ff9d9e;
+ --surface:#101d2e;--blue:#78aaff;--glass:rgba(17,32,51,.78);
+ --shadow:0 25px 80px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.055);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);line-height:1.55;font-size:15px;-webkit-font-smoothing:antialiased}
+a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
+button,input,textarea{font:inherit}
+button,a,input,textarea{outline-offset:4px}
+:focus-visible{outline:2px solid #9acfff}
+button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.54}
+.wrap{max-width:1310px;margin:0 auto;padding:0 44px}
+.header{position:sticky;top:0;background:rgba(8,15,26,.88);backdrop-filter:blur(24px) saturate(145%);border-bottom:1px solid rgba(143,178,217,.15);z-index:9}
+.nav{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:25px}
+.brand{font-weight:760;font-size:24px;letter-spacing:-1px;color:var(--ink);display:flex;align-items:center;gap:10px;white-space:nowrap;text-decoration:none!important}
+.brand img{width:38px;height:38px;object-fit:contain;padding:4px;background:#eafaff;border:1px solid #b8e7ef;border-radius:12px;box-shadow:0 0 22px #72dbf32a}
+.navlinks{display:flex;align-items:center;gap:23px;font-size:13px;font-weight:600;white-space:nowrap}
+.navlinks a{color:#b6c5d7;transition:color .18s}
+.navlinks a:hover{color:#fff;text-decoration:none}
+.button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:11px;background:linear-gradient(145deg,#e4f4ff,#b2d5ff);color:#10223c;padding:12px 19px;font-weight:750;font-size:14px;border:1px solid #c8e3ff;text-decoration:none;white-space:nowrap;transition:transform .16s,background .16s,box-shadow .16s;box-shadow:0 6px 22px #417de324,inset 0 1px #fff7}
+.button:hover{background:#fff;color:#0d2134;text-decoration:none;transform:translateY(-1px)}
+.button.secondary{background:linear-gradient(145deg,rgba(35,56,83,.8),rgba(18,32,51,.9));color:#e4efff;border-color:#3a5875;box-shadow:inset 0 1px #c1e5ff12}
+.button.secondary:hover{background:#263f5b;color:#fff}
+.button.teal{background:linear-gradient(135deg,#a6ffe6 0%,#59dacb 43%,#83baff 100%);border-color:#91e8e6;color:#061c2b;box-shadow:0 8px 28px #39c9ca32,inset 0 1px #fff9}
+.button.teal:hover{background:linear-gradient(135deg,#d9fff3,#8ef0e3 48%,#b8dcff)}
+.button.small{padding:8px 12px;min-height:38px;font-size:13px}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hero{position:relative;isolation:isolate;overflow:hidden;padding:76px 0 60px;background:radial-gradient(ellipse at 78% 8%,#163e5d72 0%,transparent 50%),radial-gradient(ellipse at 8% 65%,#0c514c32 0%,transparent 48%),linear-gradient(155deg,#0b1526 0%,#08121f 62%,#101d30 100%);border-bottom:1px solid var(--line)}
+.hero:before{content:"";position:absolute;z-index:-1;inset:0;background-image:linear-gradient(90deg,#a0dcff09 1px,transparent 1px),linear-gradient(#a0dcff09 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse at 76% 38%,#000,transparent 80%);pointer-events:none}
+.hero:after{content:"";position:absolute;z-index:-1;right:-80px;top:-110px;width:720px;height:560px;background:linear-gradient(132deg,transparent 20%,#5abdc90c 21%,transparent 40%,#89bfff12 41%,transparent 65%);border:1px solid #91dafa1a;border-radius:75px;transform:rotate(-19deg);box-shadow:0 0 90px #5a99ff0d;pointer-events:none}
+.hero-grid{display:grid;grid-template-columns:.95fr 1.05fr;gap:61px;align-items:center}
+.eyebrow{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.55px;color:#a1deed;display:flex;align-items:center;gap:9px;margin:0 0 22px}
+.dot{width:7px;height:7px;border-radius:50%;background:#6ce6d4;display:inline-block;box-shadow:0 0 12px #6ce6d4ba}
+.hero h1{font-size:clamp(48px,5.55vw,79px);line-height:1.01;letter-spacing:-.065em;margin:0 0 24px;font-weight:760;text-wrap:balance}
+.hero h1 span{color:#8aeae4;background:linear-gradient(100deg,#c6fff4,#75e5d5 48%,#92c1ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.lead{font-size:18px;line-height:1.65;color:#bdcde0;max-width:530px;margin:0 0 27px}
+.fine{font-size:12.5px;color:#a3b2c7;margin:18px 0 0;max-width:520px;line-height:1.65}
+.hero-benefits{display:flex;gap:8px 19px;flex-wrap:wrap;margin-top:25px;color:#cadfed;font-size:12px;font-weight:620}
+.hero-benefits span:before{content:"✓";margin-right:7px;color:#70e4ce;font-weight:800}
+.panel{color:#deecf6;background:linear-gradient(142deg,rgba(37,62,88,.83),rgba(12,25,42,.94) 46%,rgba(13,34,48,.9));border-radius:24px;padding:26px;border:1px solid #587d9a82;box-shadow:0 36px 90px #03080fc9,0 0 65px #4094c01e,inset 0 1px #c5e9fb25;position:relative;min-width:0;overflow:hidden;backdrop-filter:blur(16px)}
+.panel:before{content:"";position:absolute;top:0;left:8%;right:8%;height:1px;background:linear-gradient(90deg,transparent,#a8e5ff8a,transparent);pointer-events:none}
+.panel h2{font-size:24px;margin:3px 0 0;letter-spacing:-.9px;color:#fff;font-weight:700}
+.muted-on-dark{color:#9ab6d2;font-size:10px;letter-spacing:1.3px;font-weight:700}
+.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:#143c43;color:#a0f1df;font-weight:670;font-size:11px;border:1px solid #3a666480;white-space:normal}
+.panel .tag{background:#1c3c50;color:#b8e5f5;border-color:#496e87}
+.tag.gray{background:#1a2a3d;color:#cfdbeb;border-color:#34475d}
+.console{border:1px solid #385876;border-radius:15px;margin:20px 0 14px;background:linear-gradient(180deg,#071424ed,#0d1b2df5);overflow:hidden;box-shadow:0 10px 24px #0003,inset 0 1px #ffffff0a}
+.console-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid #2c465e;font-size:11px;color:#b0c5db;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.console-top span:first-child:before{display:inline-block;content:"";height:7px;width:7px;border-radius:50%;background:#77b9eb;margin-right:8px;vertical-align:1px;box-shadow:0 0 10px #77b9ebaa}
+.console-body{padding:10px 16px}
+.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;word-break:break-word;font-size:12px}
+.console .line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #21354a;font-size:13px}
+.console .line:last-child{border:0}
+.console .label{color:#c1d0e1}
+.status{font-size:12px;font-weight:680;letter-spacing:.1px;white-space:normal;text-align:right;color:#b7c7d9}
+.status.good{color:var(--good)}.status.bad{color:var(--bad)}.status.warn{color:var(--warn)}
+.receipt-verdict{border-left:2px solid #72cbd2;padding:8px 0 8px 12px;font-size:12px;color:#c9dfed;min-height:48px;line-height:1.6}
+.panel-actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:15px}
+.panel-actions button{border-radius:9px;border:1px solid #54708a;background:#1d354e;color:#e8f6fc;padding:10px 13px;font-weight:650;font-size:12px;transition:background .15s}
+.panel-actions button:hover{background:#34536d}
+.panel-actions button.primary{background:linear-gradient(130deg,#87efdf,#84baf3);border-color:#9bdfe6;color:#102333;box-shadow:0 0 20px #7bdad322}
+.strip{background:#0d1929;border-bottom:1px solid #29394e}
+.strip .wrap{display:flex;align-items:center;justify-content:space-between;padding-top:20px;padding-bottom:20px;gap:13px;flex-wrap:wrap}
+.strip strong{font-size:10px;color:#95a8c1;font-weight:700;letter-spacing:1.3px}
+.strip span{font-size:13px;color:#d2e0f1;font-weight:670}
+.sep{width:1px;height:20px;background:#30435d}
+section{scroll-margin-top:96px}
+.section{padding:72px 0}
+.section h2{font-size:clamp(30px,3.5vw,44px);line-height:1.1;letter-spacing:-1.7px;margin:0 0 13px;font-weight:720}
+.section-desc{color:#b0bfd1;font-size:16px;margin:0;max-width:840px;line-height:1.7}
+.section-header{margin-bottom:29px}
+.studio{display:grid;grid-template-columns:1fr .95fr;gap:22px;align-items:start}
+.card,.network{background:linear-gradient(145deg,#182a40cc,#101d2df5 64%,#122434eb);border:1px solid #30455e;border-radius:19px;box-shadow:0 14px 45px #0002,inset 0 1px #c6e7ff0a;padding:26px;min-width:0}
+.card h3{font-size:19px;letter-spacing:-.5px;margin:0 0 10px;color:#ecf5ff;font-weight:700}
+.card p{color:var(--sub);margin:8px 0 18px;font-size:14px}
+.tabs{display:flex;gap:5px;padding:5px;background:#091727;border:1px solid #263c52;border-radius:12px;margin-bottom:21px}
+.tabs button{flex:1;padding:10px;border-radius:9px;background:transparent;color:#b2c3d8;font-size:14px;font-weight:650;border:1px solid transparent}
+.tabs button[aria-selected=true]{background:linear-gradient(145deg,#2b4766,#1b354a);border-color:#4a7293;color:#f4faff;box-shadow:0 3px 12px #0003}
+label{font-weight:650;font-size:13px;display:block;margin:16px 0 6px;color:#d7e2f2}
+textarea,input[type=text]{width:100%;border:1px solid #415b78;border-radius:10px;color:var(--ink);padding:12px;background:#0a1727}
+textarea{min-height:156px;resize:vertical;font-family:ui-monospace,monospace;font-size:12px;line-height:1.55}
+textarea::placeholder,input::placeholder{color:#9bafc7;opacity:1}
+input[type=file]{width:100%;display:block;border:1px dashed #56738d;border-radius:10px;padding:12px;background:#101f31;font-size:12px;color:#bccee3}
+input::file-selector-button{border:1px solid #42637c;background:#253d55;color:#dcefff;border-radius:7px;padding:6px 9px;margin-right:8px;font-weight:650;cursor:pointer}
+.help{font-size:12px;color:#a9bcd2;margin:5px 0 14px}
+.result-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.result{margin:16px 0 10px;background:#0b1b2b;border:1px solid #3c5269;border-radius:12px;padding:15px;font-size:13px;min-height:52px;line-height:1.6;color:#c8d8e9}
+.result.good{background:#123a31;border-color:#3e8065;color:#baf6d8}
+.result.bad{background:#3a222c;border-color:#8d4957;color:#ffc1c8}
+.result.warn{background:#3c3020;border-color:#86663c;color:#ffdda3}
+.checklist .line{padding:12px 0;border-bottom:1px solid #2c4057;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:#d5e2f1}
+.checklist .line:last-child{border:0}.checklist .status{color:#bdcee0}.checklist .status.good{color:var(--good)}.checklist .status.bad{color:var(--bad)}.checklist .status.warn{color:var(--warn)}
+.hashbox{background:#0b192a;border:1px solid #354d66;padding:12px 14px;border-radius:10px;margin-top:13px}
+.hashbox small{font-size:11px;display:block;color:#9eb3ca;margin-bottom:5px}
+.disclaimer{font-size:12px;color:#a8bacf;border-left:2px solid #4d7590;padding-left:13px;margin:16px 0 0;line-height:1.7}
+.alt{background:radial-gradient(ellipse at 90% 20%,#213b5745,transparent 64%),linear-gradient(155deg,#0f1d30,#0b1626);border-block:1px solid #2c3d53}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.flow .card{padding:25px}.glyph{height:43px;width:43px;border:1px solid #4b8799;background:linear-gradient(135deg,#244e61,#1b3a52);color:#b2f5e7;border-radius:12px;display:grid;place-items:center;font-weight:750;margin-bottom:19px;font-size:23px;box-shadow:0 0 18px #65e0db13}
+.flow h3{font-size:19px}.flow p{margin-bottom:0}
+.networks{display:grid;grid-template-columns:repeat(3,1fr);gap:17px;margin-top:24px}
+.network{padding:24px}.network h3{font-size:22px;margin:6px 0 10px;letter-spacing:-.6px}.network p{font-size:13px;color:#acbfd4;margin:12px 0}.network a{font-size:13px;font-weight:700}
+.net-id{font:12px ui-monospace,monospace;color:#a6bfd9;margin:17px 0 8px}
+.net-icon{width:40px;height:40px;display:grid;place-items:center;border:1px solid #739aff;border-radius:12px;color:#fff;font-weight:800;font-size:16px;background:#254a92;box-shadow:0 0 24px #679aff23}
+.net-icon.sol{background:#1a4a50;border-color:#74d7c6}.net-icon.rh{background:#294f43;border-color:#83d3a5}
+.split{display:grid;grid-template-columns:.99fr 1.01fr;gap:22px}
+.table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.5}
+.table th,.table td{text-align:left;padding:12px 5px;border-bottom:1px solid #304359;vertical-align:top}
+.table th{color:#9eb3c9;font-size:11px;letter-spacing:.15px;text-transform:uppercase}
+.table td:last-child{font-weight:650;text-align:right}.table tr:last-child td{border:0}
+.table td[style]{color:var(--good)!important}
+.audit-links{list-style:none;padding:0;margin:8px 0}.audit-links li{padding:12px 0;border-bottom:1px solid #2c4056;font-size:13px}.audit-links li:last-child{border:0}.audit-links a{font-weight:700}.audit-links span{display:block;color:#adbed0;font-size:12px;margin-top:4px}
+.footer{background:#080f1c;color:#b8c9dc;padding:35px 0;border-top:1px solid #253950}.footer .brand{color:#f4f7ff}.footrow{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}.footer p{margin:12px 0 0;font-size:13px}.footer a{color:#c4dfec}.footer small{display:block;color:#a9bbd1;margin-top:20px;line-height:1.7}
+.hidden,[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.notice{padding:12px;border:1px solid #7b6641;background:#352b20;border-radius:10px;color:#ffdda8;font-size:12px;margin-bottom:16px}
+@media(max-width:1050px){.wrap{padding:0 32px}.nav{gap:15px}.navlinks{gap:15px}.hero-grid{gap:32px}.panel{padding:22px}.hero h1{font-size:clamp(47px,6vw,72px)}}
+@media(max-width:850px){.hero-grid,.studio,.split{grid-template-columns:1fr}.hero{padding-top:50px;padding-bottom:42px}.hero h1{max-width:710px}.lead{max-width:650px}.panel{max-width:730px}.nav{flex-wrap:wrap;gap:12px;padding:15px 0}.navlinks{order:3;width:100%;gap:22px;overflow-x:auto;padding-bottom:2px}.header{position:relative}.strip .sep{display:none}.flow,.networks{gap:12px}.section{padding:54px 0}.flow .card,.network{padding:18px}}
+@media(max-width:600px){.wrap{padding:0 20px}.navlinks{gap:17px;font-size:12px}.nav>.button{font-size:12px;padding:9px 12px;min-height:38px}.brand{font-size:23px}.brand img{width:34px;height:34px}.hero{padding-top:39px}.hero h1{font-size:49px;letter-spacing:-2.9px}.lead{font-size:16px;line-height:1.6}.hero-benefits{gap:6px 12px;margin-top:20px}.section{padding:42px 0}.section h2{font-size:32px}.panel{padding:18px;border-radius:18px}.panel h2{font-size:21px}.card{padding:18px}.flow,.networks{grid-template-columns:1fr}.strip .wrap{justify-content:flex-start;gap:13px;padding-block:16px}.strip strong{width:100%}.strip span{font-size:12px}.console-top{font-size:10px;padding:10px}.console-body{padding:8px 10px}.console .line{font-size:12px}.status{font-size:11px}.row .button{white-space:normal}.result-head{align-items:flex-start}.table th,.table td{padding:10px 4px}.panel-actions button{font-size:12px}.footer .row{gap:15px}.hero:after{opacity:.4}}
+@media(max-width:350px){.wrap{padding:0 14px}.hero h1{font-size:43px}.panel{padding:13px}.button{padding:10px 13px}.navlinks{gap:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
+@media(prefers-reduced-transparency:reduce){.header,.panel,.card,.network{backdrop-filter:none;background:#142236}}
+</style></head>
+<body>
+<header class="header"><div class="wrap"><nav class="nav" aria-label="Main navigation">
+<a href="#top" class="brand"><img src="mark.png" alt="">VeriEpoch</a>
+<div class="navlinks"><a href="#studio">Receipt Studio</a><a href="#protocol">Protocol</a><a href="#networks">Networks</a><a href="#transparency">Transparency</a><a href="https://github.com/Ezequiel-Riva/veriepoch" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+<a class="button" href="#studio">Try the verifier</a></nav></div></header>
+<main id="top">
+<section class="hero"><div class="wrap hero-grid">
+<div><p class="eyebrow"><span class="dot"></span>Technical preview · v0.1</p>
+<h1>Proof for<br> autonomous <span>actions.</span></h1>
+<p class="lead">Give AI-generated artifacts verifiable evidence. Validate classical and post-quantum signatures and detect whether a file has changed — directly in your browser.</p>
+<div class="row"><a class="button teal" href="#studio">Verify a receipt</a><a class="button secondary" href="#protocol">Explore the protocol</a></div>
+<div class="hero-benefits"><span>Local verification</span><span>Hybrid signatures</span><span>No wallet required</span></div>
+<p class="fine">Experimental software. No token issued. No claim of verified agent identity or on-chain settlement.</p></div>
+<div class="panel"><div class="panel-head"><div><span class="muted-on-dark">RECEIPT INSPECTOR</span><h2>Inspect the evidence</h2></div><span class="tag">Synthetic demo</span></div>
+<div class="console"><div class="console-top"><span>demo.agent.local</span><span>RECEIPT / 0.1</span></div><div class="console-body">
+<div class="line"><span class="label">Ed25519 signature</span><span id="hero-ed" class="status">Not checked</span></div>
+<div class="line"><span class="label">ML-DSA-65 signature</span><span id="hero-pq" class="status">Not checked</span></div>
+<div class="line"><span class="label">Artifact SHA-256</span><span id="hero-art" class="status">Not checked</span></div>
+<div class="line"><span class="label">Signer identity</span><span class="status warn">Self-asserted</span></div>
+<div class="line"><span class="label">Blockchain anchor</span><span class="status">Not anchored</span></div>
+<div class="line"><span class="label">Digest</span><span id="hero-digest" class="mono" style="color:#c0e4e8"></span></div>
+</div></div>
+<div id="hero-verdict" class="receipt-verdict" role="status">Run the demo to validate its actual signatures in this browser.</div>
+<div class="panel-actions"><button id="hero-run" class="primary">Verify demo</button><button id="hero-tamper">Test altered receipt</button><a href="demo-receipt.json" download style="color:#bde3e3;font-size:13px;align-self:center">Download receipt</a></div>
+</div></div></section>
+<div class="strip"><div class="wrap"><strong>VERIFICATION STACK</strong><span>Ed25519</span><span class="sep"></span><span>ML-DSA-65 / FIPS 204</span><span class="sep"></span><span>SHA-256</span><span class="sep"></span><span>On-device file verification</span></div></div>
+<section id="studio" class="section"><div class="wrap"><div class="section-header"><h2>Receipt Studio</h2><p class="section-desc">Verify a portable receipt against a file, or generate a new self-signed receipt. All file processing takes place locally in your browser; nothing is uploaded.</p></div>
+<div class="studio"><div class="card"><div class="tabs" role="tablist"><button id="tab-verify" role="tab" aria-selected="true" aria-controls="verify-form">Verify receipt</button><button id="tab-create" role="tab" aria-selected="false" aria-controls="create-form">Create receipt</button></div>
+<div id="verify-form" role="tabpanel" aria-labelledby="tab-verify">
+<div class="row"><button id="load-demo" class="button small secondary">Load demo</button><button id="load-tampered" class="button small secondary">Load altered demo</button></div>
+<label for="receipt-file">Receipt JSON file</label><input id="receipt-file" type="file" accept=".json,application/json"><div class="help">Maximum 64 KiB. Or paste the JSON below.</div>
+<label for="receipt-input">Receipt JSON</label><textarea id="receipt-input" spellcheck="false" placeholder="Paste a VeriEpoch v0.1 receipt"></textarea>
+<label for="file-input">Original artifact (optional)</label><input id="file-input" type="file"><p class="help" id="file-help">No artifact selected. Maximum 10 MiB.</p>
+<div class="row"><button id="verify-btn" class="button teal">Verify receipt</button><button id="clear-btn" class="button secondary">Clear</button></div>
+</div>
+<div id="create-form" role="tabpanel" aria-labelledby="tab-create" hidden>
+<div class="notice">Receipt keys are generated in memory and discarded. This proves control of newly generated keys, not the identity or behavior of a real AI agent.</div>
+<label for="agent-id">Agent identifier</label><input id="agent-id" type="text" maxlength="120" placeholder="my-agent.local">
+<label for="action-input">Action description</label><input id="action-input" type="text" maxlength="240" placeholder="Describe the asserted action">
+<div class="help">Printable ASCII only for protocol v0.1.</div>
+<label for="create-file">Artifact to hash and sign</label><input id="create-file" type="file"><p class="help">Maximum 10 MiB. Both signature algorithms must be supported by your runtime.</p>
+<div class="row"><button id="create-btn" class="button teal">Create signed receipt</button><button id="download-created" class="button secondary" disabled>Download JSON</button></div><p id="create-result" class="help" role="status"></p></div>
+</div>
+<div class="card"><div class="result-head"><h3>Verification details</h3><span class="tag gray" id="result-mode">Awaiting input</span></div><div class="result" id="result" role="status" aria-live="polite">Load a demo or provide a receipt to inspect the cryptographic evidence.</div>
+<div class="checklist"><div class="line"><span>Classical signature · Ed25519</span><span id="r-ed" class="status">Not checked</span></div><div class="line"><span>Post-quantum signature · ML-DSA-65</span><span id="r-pq" class="status">Not checked</span></div><div class="line"><span>Original artifact match</span><span id="r-art" class="status">Not provided</span></div><div class="line"><span>Signer identity</span><span class="status warn">Not independently verified</span></div><div class="line"><span>Independent timestamp</span><span class="status warn">Not provided</span></div><div class="line"><span>Blockchain anchor</span><span class="status">Not implemented</span></div></div>
+<div class="hashbox"><small>Signed artifact digest · SHA-256</small><div class="mono" id="result-digest">—</div></div>
+<p class="disclaimer">Both signatures must validate for a hybrid verification. If ML-DSA is not supported in your browser, the verdict remains incomplete. Use the downloadable Node.js verifier for the full check.</p>
+<div class="row" style="margin-top:16px"><a class="button small secondary" href="demo-artifact.txt" download>Download demo artifact</a><a class="button small secondary" href="veriepoch-verifier.zip" download>Download CLI & tests</a></div>
+</div></div></div></section>
+<section id="protocol" class="section alt"><div class="wrap"><div class="section-header"><h2>From artifact to portable proof</h2><p class="section-desc">The receipt covers an asserted agent action, an artifact digest and two public keys. Independent verification is designed to work without an account or proprietary dashboard.</p></div>
+<div class="flow"><article class="card"><div class="glyph">#</div><h3>Hash the evidence</h3><p>Compute SHA-256 from the exact bytes of a file. No private document content is included in the receipt.</p></article><article class="card"><div class="glyph">⟐</div><h3>Sign twice</h3><p>Use Ed25519 and the standardized ML-DSA-65 signature algorithm. Both cover the same versioned receipt body.</p></article><article class="card"><div class="glyph">✓</div><h3>Verify independently</h3><p>Check both signatures and the original artifact. Treat identity, timestamps and actual execution as separate trust requirements.</p></article></div>
+<div class="row" style="margin-top:24px"><a class="button secondary" href="protocol.txt" download>Read receipt specification</a><a class="button secondary" href="https://csrc.nist.gov/pubs/fips/204/final" target="_blank" rel="noopener noreferrer">NIST FIPS 204</a></div>
+</div></section>
+<section id="networks" class="section"><div class="wrap"><div class="section-header"><h2>One protocol. Three network targets.</h2><p class="section-desc">The cryptographic receipt works off-chain today. The read-only anchor laboratory checks the same commitment format across three test environments. On December 28, 2026 (Argentina time), all three public RPC endpoints returned the expected network identity and finalized block or slot. No VeriEpoch anchor transaction has been submitted. No network affiliation is claimed.</p></div>
+<div class="networks"><article class="network"><div class="net-icon">B</div><h3>Base</h3><span class="tag gray">RPC checked · no anchor</span><div class="net-id">Base Sepolia · 84532</div><p>Read-only verification of a zero-value self-address transaction carrying a versioned commitment. No transaction submitted.</p><a href="https://docs.base.org/get-started/connect-to-base" target="_blank" rel="noopener noreferrer">Network documentation</a></article><article class="network"><div class="net-icon sol">S</div><h3>Solana</h3><span class="tag gray">RPC checked · no anchor</span><div class="net-id">Solana Devnet</div><p>Read-only verification of a finalized native Memo commitment. No transaction submitted.</p><a href="https://solana.com/developers/docs/references/clusters" target="_blank" rel="noopener noreferrer">Network documentation</a></article><article class="network"><div class="net-icon rh">R</div><h3>Robinhood Chain</h3><span class="tag gray">RPC checked · no anchor</span><div class="net-id">Testnet · 46630</div><p>Read-only EVM commitment checks, separate from brokerage services. No transaction submitted.</p><a href="https://docs.robinhood.com/chain/connecting/" target="_blank" rel="noopener noreferrer">Network documentation</a></article></div><div class="row" style="margin-top:24px"><a class="button secondary" href="veriepoch-multichain-lab.zip" download>Download multi-chain lab &amp; tests</a><a class="button secondary" href="network-checks.json" target="_blank" rel="noopener noreferrer">View RPC evidence</a></div><p class="disclaimer">52 local checks passed (14 receipt checks and 38 laboratory checks using synthetic RPC fixtures). Network evidence is a historical RPC snapshot, not independent consensus proof or a completed anchor. No wallet, token, or deployment required to reproduce the read-only lab.</p></div></section>
+<section id="transparency" class="section alt"><div class="wrap"><div class="section-header"><h2>Transparency by design</h2><p class="section-desc">What exists now, what is not proven, and what must happen before a network or token announcement. No manufactured adoption or claims of guaranteed security.</p></div>
+<div class="split"><div class="card"><h3>Release status</h3><table class="table"><thead><tr><th>Capability</th><th>Status</th></tr></thead><tbody><tr><td>Hybrid signing &amp; verification</td><td style="color:#097357">Prototype implemented</td></tr><tr><td>Local automated test suite</td><td style="color:#097357">52 checks passed · local</td></tr><tr><td>Public source repository</td><td><a href="https://github.com/Ezequiel-Riva/veriepoch" target="_blank" rel="noopener noreferrer">GitHub · verifier, tests &amp; protocol</a></td></tr><tr><td>Independent security audit</td><td>Not performed</td></tr><tr><td>Verified external agent identity</td><td>Not implemented</td></tr><tr><td>Network anchors</td><td>Read-only lab · none submitted</td></tr><tr><td>VEPQ token</td><td>Not issued</td></tr><tr><td>Community / customers</td><td>No verified traction yet</td></tr></tbody></table><p class="disclaimer">VeriEpoch is an independent early-stage project, not a registered financial institution or a partner of the networks listed here. No public token sale or contract address exists.</p></div>
+<div class="card"><h3>Source &amp; technical references</h3><ul class="audit-links"><li><a href="https://github.com/Ezequiel-Riva/veriepoch" target="_blank" rel="noopener noreferrer">VeriEpoch on GitHub</a><span>Inspect the cryptographic verifier, sample receipt, tests and protocol. No open-source license selected yet.</span></li><li><a href="https://csrc.nist.gov/pubs/fips/204/final" target="_blank" rel="noopener noreferrer">NIST FIPS 204</a><span>ML-DSA digital signatures; not a FIPS certification of VeriEpoch.</span></li><li><a href="https://ercs.ethereum.org/ERCS/erc-8004" target="_blank" rel="noopener noreferrer">ERC-8004 Trustless Agents</a><span>Agent identity, reputation and validation design.</span></li><li><a href="https://docs.sigstore.dev/quickstart/quickstart-cosign/" target="_blank" rel="noopener noreferrer">Sigstore / Cosign</a><span>Artifact signing and independent verification patterns.</span></li><li><a href="https://openai.github.io/openai-agents-js/guides/tracing/" target="_blank" rel="noopener noreferrer">OpenAI Agents SDK tracing</a><span>Potential event source for future adapters. No integration claimed.</span></li><li><a href="veriepoch-verifier.zip" download>Download source and test suite</a><span>Reproduce the current prototype with Node.js 24 and no API keys.</span></li></ul></div></div>
+</div></section>
+</main><footer class="footer"><div class="wrap"><div class="footrow"><div><div class="brand"><img src="mark.png" alt="">VeriEpoch</div><p>Proof for autonomous actions.</p></div><div class="row"><a href="#studio">Receipt Studio</a><a href="#transparency">Release status</a><a href="protocol.txt" download>Specification</a><a href="https://github.com/Ezequiel-Riva/veriepoch" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://x.com/VeriEpoch" target="_blank" rel="noopener noreferrer">X / VeriEpoch</a></div></div><small>Technical preview · No token issued or available for purchase. Not a security audit, investment offer or proof of real-world agent behavior.</small></div></footer>
+<script id="demo" type="application/json">{
+  "body": {
+    "schema": "veriepoch.receipt/0.1",
+    "purpose": "agent-action-receipt",
+    "agent_id": "demo.agent.local",
+    "action": "Classify a synthetic document (demonstration only)",
+    "issued_at": "2026-12-28T20:22:55.029Z",
+    "nonce": "429bbfc882f4ffe89dfa5c1571f2fa01",
+    "artifact_sha256": "db3290de58623f18550887981850365f578fe3eaa4fe190038630c5dfd314d7c",
+    "keys": {
+      "ed25519": "MCowBQYDK2VwAyEAiqS3sNEvtCzy9miz67RoJgTjwor9MbWLSTvK+QM9p68=",
+      "mldsa65": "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"
+    }
+  },
+  "signatures": {
+    "ed25519": "tD+2KM+mpZDcsG6rWGbJmP9p7NDjCrZwTjsgaYghW776U/29EyL+pSS19IsYfmuyhGIYrndSifjbin7wp5QQCg==",
+    "mldsa65": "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"
+  }
+}
+</script>
+<script type="module">
+/* VeriEpoch receipt protocol v0.1 — experimental, not a certification. */
+const enc = new TextEncoder();
+const SCHEMA = 'veriepoch.receipt/0.1';
+const // Fixed ordering and field set, not general RFC 8785.
+  bodyFields = ['schema','purpose','agent_id','action','issued_at','nonce','artifact_sha256','keys'];
+const algorithms = [
+  {field:'ed25519', name:'Ed25519', sigLength:64, keyLength:44},
+  {field:'mldsa65', name:'ML-DSA-65', sigLength:3309, keyLength:1974}
+];
+const tuple = (o, fields) => o && typeof o === 'object' && !Array.isArray(o) &&
+  Object.keys(o).length===fields.length && fields.every(k=>Object.hasOwn(o,k));
+const b64 = bytes => btoa(Array.from(new Uint8Array(bytes), b=>String.fromCharCode(b)).join(''));
+function unb64(s,size) {
+  if(typeof s!=='string'||s.length!==4*Math.ceil(size/3)||!/^[A-Za-z0-9+/]+={0,2}$/.test(s)) throw Error('Invalid base64 length or alphabet');
+  const a=Uint8Array.from(atob(s), c=>c.charCodeAt(0));
+  if(a.length!==size||b64(a)!==s) throw Error('Non-canonical base64');
+  return a;
+}
+function field(s, max, name){
+  if(typeof s!=='string'||!s.length||s.length>max||/[\u0000-\u001f\u007f]/.test(s)||/[^\u0020-\u007E]/.test(s)) throw Error('Invalid '+name+' (printable ASCII only)');
+  return s;
+}
+function canonicalBody(body){
+  if(!tuple(body,bodyFields)||body.schema!==SCHEMA||body.purpose!=='agent-action-receipt') throw Error('Unrecognized receipt schema');
+  if(!tuple(body.keys,['ed25519','mldsa65'])) throw Error('Both signer public keys are required');
+  for(const a of algorithms) unb64(body.keys[a.field],a.keyLength);
+  const time=body.issued_at;
+  if(typeof time!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(time)||!Number.isFinite(Date.parse(time))||new Date(time).toISOString()!==time) throw Error('Invalid UTC timestamp');
+  if(typeof body.nonce!=='string'||!/^[0-9a-f]{32}$/.test(body.nonce)) throw Error('Invalid nonce');
+  if(typeof body.artifact_sha256!=='string'||!/^[0-9a-f]{64}$/.test(body.artifact_sha256)) throw Error('Invalid SHA-256');
+  return JSON.stringify({schema:SCHEMA,purpose:'agent-action-receipt',agent_id:field(body.agent_id,120,'agent_id'),action:field(body.action,240,'action'),issued_at:time,nonce:body.nonce,artifact_sha256:body.artifact_sha256,keys:{ed25519:body.keys.ed25519,mldsa65:body.keys.mldsa65}});
+}
+const message = body => enc.encode('VERIEPOCH-RECEIPT-V0.1\n'+canonicalBody(body));
+const hex = b=>Array.from(new Uint8Array(b),v=>v.toString(16).padStart(2,'0')).join('');
+async function sha256(bytes, c=globalThis.crypto){return hex(await c.subtle.digest('SHA-256',bytes));}
+async function makeReceipt({agent_id,action,artifact},c=globalThis.crypto){
+  if(!c?.subtle) throw Error('A secure context with Web Crypto is required');
+  field(agent_id,120,'agent_id');field(action,240,'action');
+  if(!(artifact instanceof Uint8Array)||artifact.length>10*1024*1024) throw Error('Artifact must be a byte array (maximum 10 MiB)');
+  const keys={}, signing={};
+  for(const a of algorithms){
+    const p=await c.subtle.generateKey(a.name,false,['sign','verify']);
+    keys[a.field]=b64(await c.subtle.exportKey('spki',p.publicKey)); signing[a.field]=p.privateKey;
+  }
+  const body={schema:SCHEMA,purpose:'agent-action-receipt',agent_id,action,issued_at:new Date().toISOString(),nonce:hex(c.getRandomValues(new Uint8Array(16))),artifact_sha256:await sha256(artifact,c),keys};
+  const signatures={};
+  for(const a of algorithms) signatures[a.field]=b64(await c.subtle.sign(a.name,signing[a.field],message(body)));
+  return {body,signatures};
+}
+async function verifyReceipt(receipt,artifact,c=globalThis.crypto){
+  if(!tuple(receipt,['body','signatures'])||!tuple(receipt.signatures,['ed25519','mldsa65'])) throw Error('Expected a v0.1 receipt with both signatures');
+  const bytes=message(receipt.body);
+  // Validate both signature representations before any algorithm is attempted.
+  for(const a of algorithms) unb64(receipt.signatures[a.field],a.sigLength);
+  if(artifact!=null&&(!(artifact instanceof Uint8Array)||artifact.length>10*1024*1024)) throw Error('Invalid artifact');
+  const result={ed25519:'not_checked',mldsa65:'not_checked',artifact:'not_provided',identity:'unverified',timestamp:'self_asserted',anchor:'not_anchored'};
+  for(const a of algorithms){
+    try{
+      const pub=await c.subtle.importKey('spki',unb64(receipt.body.keys[a.field],a.keyLength),a.name,false,['verify']);
+      result[a.field]=(await c.subtle.verify(a.name,pub,unb64(receipt.signatures[a.field],a.sigLength),bytes))?'valid':'invalid';
+    }catch(e){result[a.field]=e.name==='NotSupportedError'?'unsupported':'error';}
+  }
+  if(artifact!=null) result.artifact=(await sha256(artifact,c))===receipt.body.artifact_sha256?'match':'mismatch';
+  result.verdict=([result.ed25519,result.mldsa65].some(v=>v==='invalid'||v==='error')||result.artifact==='mismatch')?'failed':
+    (result.ed25519==='valid'&&result.mldsa65==='valid'?(artifact!=null?'hybrid_and_artifact_match':'hybrid_signatures_valid'):'incomplete');
+  return result;
+}
+const demo=JSON.parse(document.getElementById('demo').textContent), artifact=enc.encode("VeriEpoch demo artifact. Synthetic event record: document classification completed. No real AI execution or payment is claimed.\n");
+const $=id=>document.getElementById(id);
+let selectedArtifact=null, created=null,busy=false;
+const statusMap={valid:['Valid','good'],invalid:['Invalid','bad'],error:['Error','bad'],unsupported:['Unsupported','warn'],match:['Matches','good'],mismatch:['Mismatch','bad'],not_provided:['Not provided',''],not_checked:['Not checked','']};
+function showStatus(el,s){const [v,c]=statusMap[s]||['Not checked',''];el.textContent=v;el.className='status '+c;}
+const verdictMap={hybrid_and_artifact_match:['Both signatures are valid and the artifact matches. Identity and execution remain unverified.','good'],hybrid_signatures_valid:['Both signatures are valid. No original artifact provided; identity and execution remain unverified.','good'],failed:['Verification failed. At least one signature or the artifact does not match.','bad'],incomplete:['Verification incomplete. One or more algorithms are unavailable in this runtime. Use the local CLI for a complete check.','warn']};
+function setResult(r,body,area){
+ const [msg,cls]=verdictMap[r.verdict];
+ if(area==='hero'){
+  showStatus($('hero-ed'),r.ed25519);showStatus($('hero-pq'),r.mldsa65);showStatus($('hero-art'),r.artifact);$('hero-verdict').textContent=msg;$('hero-digest').textContent=body.artifact_sha256.slice(0,12)+'…'+body.artifact_sha256.slice(-8);
+ }else{
+  showStatus($('r-ed'),r.ed25519);showStatus($('r-pq'),r.mldsa65);showStatus($('r-art'),r.artifact);$('result').textContent=msg;$('result').className='result '+cls;$('result-digest').textContent=body.artifact_sha256;$('result-mode').textContent=r.verdict==='failed'?'Failed':r.verdict==='incomplete'?'Incomplete':'Cryptographic checks';
+ }
+}
+function setError(e,area){
+ if(area==='hero'){$('hero-verdict').textContent='Unable to verify: '+e.message;['hero-ed','hero-pq','hero-art'].forEach(id=>showStatus($(id),'not_checked'));}
+ else{$('result').textContent='Unable to verify: '+e.message;$('result').className='result bad';$('result-mode').textContent='Input error';$('result-digest').textContent='—';['r-ed','r-pq','r-art'].forEach(id=>showStatus($(id),'not_checked'));}
+}
+async function run(r,b,area){try{if(!globalThis.crypto?.subtle)throw Error('HTTPS or localhost is required for Web Crypto');setResult(await verifyReceipt(r,b),r.body,area);}catch(e){setError(e,area);}}
+function altered(){const r=structuredClone(demo);r.body.action='Altered action after signing';return r;}
+function load(r){$('receipt-input').value=JSON.stringify(r,null,2);$('receipt-file').value='';$('file-input').value='';selectedArtifact=artifact;$('file-help').textContent='Synthetic demo artifact loaded locally.';}
+function toggleTab(create){$('tab-create').setAttribute('aria-selected',String(create));$('tab-verify').setAttribute('aria-selected',String(!create));$('create-form').hidden=!create;$('verify-form').hidden=create;}
+$('tab-create').onclick=()=>toggleTab(true);$('tab-verify').onclick=()=>toggleTab(false);
+$('hero-digest').textContent=demo.body.artifact_sha256.slice(0,12)+'…'+demo.body.artifact_sha256.slice(-8);
+$('hero-run').onclick=()=>run(demo,artifact,'hero');$('hero-tamper').onclick=()=>run(altered(),artifact,'hero');
+$('load-demo').onclick=()=>{load(demo);run(demo,artifact,'studio')};$('load-tampered').onclick=()=>{const r=altered();load(r);run(r,artifact,'studio')};
+$('receipt-file').onchange=async()=>{try{const f=$('receipt-file').files[0];if(f){if(f.size>65536)throw Error('Receipt exceeds 64 KiB');$('receipt-input').value=await f.text();}}catch(e){setError(e,'studio');}};
+$('file-input').onchange=async()=>{selectedArtifact=null;try{const f=$('file-input').files[0];if(f){if(f.size>10485760)throw Error('Artifact exceeds 10 MiB');selectedArtifact=new Uint8Array(await f.arrayBuffer());$('file-help').textContent='Selected: '+f.name;}else $('file-help').textContent='No artifact selected.';}catch(e){$('file-input').value='';$('file-help').textContent=e.message;setError(e,'studio');}};
+$('verify-btn').onclick=async()=>{if(busy)return;busy=true;try{const t=$('receipt-input').value;if(t.length>65536)throw Error('Receipt exceeds 64 KiB');await run(JSON.parse(t),selectedArtifact,'studio');}catch(e){setError(e,'studio');}finally{busy=false;}};
+$('clear-btn').onclick=()=>{$('receipt-input').value='';$('receipt-file').value='';$('file-input').value='';selectedArtifact=null;$('file-help').textContent='No artifact selected.';$('result').className='result';$('result').textContent='Load a demo or provide a receipt.';$('result-mode').textContent='Awaiting input';$('result-digest').textContent='—';['r-ed','r-pq','r-art'].forEach(id=>showStatus($(id),'not_checked'));};
+$('create-btn').onclick=async()=>{if(busy)return;busy=true;created=null;$('download-created').disabled=true;$('create-btn').disabled=true;$('create-result').textContent='Generating ephemeral signing keys...';try{const f=$('create-file').files[0];if(!f)throw Error('Select an artifact first.');if(f.size>10485760)throw Error('Artifact exceeds 10 MiB');const b=new Uint8Array(await f.arrayBuffer());created=await makeReceipt({agent_id:$('agent-id').value,action:$('action-input').value,artifact:b});$('create-result').textContent='Receipt created. Keys are ephemeral. Download the receipt to retain it.';$('download-created').disabled=false;await run(created,b,'studio');}catch(e){$('create-result').textContent=e.name==='NotSupportedError'?'This browser does not support both algorithms. Use the local Node.js CLI (available in Downloads).':e.message;setError(e,'studio');}finally{busy=false;$('create-btn').disabled=false;}};
+$('download-created').onclick=()=>{if(!created)return;const url=URL.createObjectURL(new Blob([JSON.stringify(created,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='veriepoch-receipt.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+</script></body></html>
